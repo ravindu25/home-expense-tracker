@@ -5,9 +5,20 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>Household expense tracker</title>
+<script>
+(function () {
+  var t = null;
+  try { t = localStorage.getItem('theme'); } catch (e) {}
+  if (t !== 'dark' && t !== 'light') t = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  document.documentElement.setAttribute('data-theme', t);
+})();
+</script>
 <style>
-:root{--bg:#f7f6f2;--panel:#fff;--fg:#1f1e1b;--muted:#6b6962;--line:#e3e0d8;--accent:#2f6f5e;--track:#ebe8e0;--bad:#b3261e}
-@media (prefers-color-scheme:dark){:root{--bg:#191917;--panel:#232320;--fg:#eceae4;--muted:#a3a096;--line:#383733;--accent:#6fbfa8;--track:#33322e;--bad:#f28b82}}
+:root{--bg:#fdeff2;--panel:#fffafb;--fg:#3b2129;--muted:#8a6470;--line:#f2d0d8;--accent:#d45d86;--track:#f8dfe5;--bad:#b3261e;color-scheme:light}
+:root[data-theme="dark"]{--bg:#191917;--panel:#232320;--fg:#eceae4;--muted:#a3a096;--line:#383733;--accent:#6fbfa8;--track:#33322e;--bad:#f28b82;color-scheme:dark}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
+.theme{font:inherit;font-size:.9rem;color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:7px 12px;cursor:pointer}
+.theme:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 main{max-width:1040px;margin:0 auto;padding:20px 14px 48px;display:grid;gap:16px}
@@ -62,7 +73,10 @@ footer{font-size:.78rem;color:var(--muted)}
       <h1>Household expense tracker</h1>
       <p class="lede" id="lede">Loading…</p>
     </div>
-    <label class="ctl">Salary month <select id="period" aria-label="Salary month"></select></label>
+    <div class="controls">
+      <label class="ctl">Salary month <select id="period" aria-label="Salary month"></select></label>
+      <button type="button" class="theme" id="theme"></button>
+    </div>
   </header>
 
   <section class="tiles" id="tiles"></section>
@@ -273,6 +287,20 @@ footer{font-size:.78rem;color:var(--muted)}
 
     $('foot').textContent = 'Last updated ' + shortDay(data.updated) + ' ' + data.updated.slice(0, 4) + '.';
   }
+
+  var root = document.documentElement;
+  var showTheme = function () {
+    var dark = root.getAttribute('data-theme') === 'dark';
+    $('theme').textContent = dark ? '☀ Light mode' : '☾ Dark mode';
+    $('theme').setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
+  };
+  $('theme').onclick = function () {
+    var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-theme', next);
+    try { localStorage.setItem('theme', next); } catch (e) {}
+    showTheme();
+  };
+  showTheme();
 
   $('period').onchange = function () { state.period = this.value; state.category = ''; state.day = null; render(); };
   $('cat').onchange = function () { state.category = this.value; render(); };
