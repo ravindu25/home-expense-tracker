@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Household expense tracker</title>
+<style>
+:root{--bg:#f7f6f2;--panel:#fff;--fg:#1f1e1b;--muted:#6b6962;--line:#e3e0d8;--accent:#2f6f5e;--track:#ebe8e0;--bad:#b3261e}
+@media (prefers-color-scheme:dark){:root{--bg:#191917;--panel:#232320;--fg:#eceae4;--muted:#a3a096;--line:#383733;--accent:#6fbfa8;--track:#33322e;--bad:#f28b82}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:1040px;margin:0 auto;padding:20px 14px 48px;display:grid;gap:16px}
+h1{font:400 1.7rem/1.2 Georgia,"Times New Roman",serif;margin:0 0 8px}
+h2{font-size:1.05rem;font-weight:600;margin:0}
+.head{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;justify-content:space-between}
+.head>div{flex:1 1 300px;min-width:0}
+.lede{margin:0;max-width:64ch}
+.lede b{font-weight:600}
+label.ctl{display:grid;gap:4px;font-size:.8rem;color:var(--muted)}
+select{font:inherit;color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:7px 10px;max-width:100%}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;min-width:0}
+.label{margin:0 0 4px;font-size:.8rem;color:var(--muted)}
+.big{margin:0;font:400 1.6rem/1.2 Georgia,"Times New Roman",serif;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.big.word{font-size:1.15rem;line-height:1.3}
+.cur{font:400 .9rem system-ui,sans-serif;color:var(--muted)}
+.sub,.note{margin:4px 0 0;font-size:.8rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.note{margin:0 0 8px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:12px;align-items:start}
+.cardhead{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:8px}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:.78rem;font-weight:600;color:var(--muted);padding:6px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.nowrap{white-space:nowrap}
+.muted{color:var(--muted);font-size:.8rem}
+.catbtn{all:unset;cursor:pointer}
+.catbtn:hover,.catbtn[aria-pressed="true"]{text-decoration:underline}
+.catbtn[aria-pressed="true"]{font-weight:600}
+.catbtn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.track{height:6px;margin-top:6px;border-radius:3px;background:var(--track)}
+.bar{height:100%;border-radius:3px;background:var(--accent)}
+.chart{display:flex;align-items:flex-end;gap:3px;height:190px;border-bottom:1px solid var(--line)}
+.col{all:unset;flex:1 1 0;min-width:0;max-width:56px;height:100%;display:flex;align-items:flex-end;cursor:pointer}
+.col i{display:block;width:100%;background:var(--accent);border-radius:3px 3px 0 0;min-height:1px;opacity:.75}
+.col[aria-pressed="true"] i,.col:hover i{opacity:1}
+.col:focus-visible{outline:2px solid var(--accent)}
+.axis{display:flex;justify-content:space-between;font-size:.75rem;color:var(--muted);margin-top:4px}
+.readout{min-height:1.3em;font-size:.85rem;margin:0 0 8px;font-variant-numeric:tabular-nums}
+.scroll{overflow:auto;max-height:560px}
+details{font-size:.82rem;color:var(--muted)}
+details p{margin:6px 0 0;max-width:72ch}
+.err{color:var(--bad)}
+footer{font-size:.78rem;color:var(--muted)}
+</style>
+</head>
+<body>
+<main>
+  <header class="head">
+    <div>
+      <h1>Household expense tracker</h1>
+      <p class="lede" id="lede">Loading…</p>
+    </div>
+    <label class="ctl">Salary month <select id="period" aria-label="Salary month"></select></label>
+  </header>
+
+  <section class="tiles" id="tiles"></section>
+
+  <div class="cols">
+    <section class="card">
+      <div class="cardhead"><h2>Spending by category</h2></div>
+      <p class="note">Largest first. Tap a category to see only its entries in the ledger below.</p>
+      <table>
+        <thead><tr><th>Category</th><th class="num">Amount (Rs)</th><th class="num">Share</th><th class="num">Entries</th></tr></thead>
+        <tbody id="cats"></tbody>
+      </table>
+    </section>
+    <section class="card">
+      <div class="cardhead"><h2>Spending by day</h2></div>
+      <p class="readout" id="readout"></p>
+      <div class="chart" id="chart" role="group" aria-label="Total spent on each day of the salary month"></div>
+      <div class="axis"><span id="axis-a"></span><span id="axis-b"></span></div>
+    </section>
+  </div>
+
+  <section class="card" id="ledger">
+    <div class="cardhead">
+      <h2>Expense ledger</h2>
+      <select id="cat" aria-label="Category shown in the ledger"></select>
+    </div>
+    <p class="note" id="ledger-note"></p>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>Date</th><th>Item</th><th class="num">Amount (Rs)</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="cardhead"><h2>Discounts received</h2></div>
+    <p class="note" id="disc-note"></p>
+    <table>
+      <thead><tr><th>Date</th><th>From</th><th class="num">Amount (Rs)</th></tr></thead>
+      <tbody id="discs"></tbody>
+    </table>
+  </section>
+
+  <details>
+    <summary>How the salary month and the averages are counted</summary>
+    <p>A salary month starts the day after a salary is received and runs until the next salary arrives, so its length varies. Every expense counts towards the salary month that had started most recently on its date.</p>
+    <p>Days counted run from the first day of the salary month to the last day with a recorded expense, or to its final day once the next salary month has started. The average per day is the total divided by those days, rounded to the nearest rupee.</p>
+  </details>
+  <footer id="foot"></footer>
+</main>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  var DAYS = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  var ms = function (d) { return Date.parse(d + 'T00:00:00Z'); };
+  var iso = function (t) { return new Date(t).toISOString().slice(0, 10); };
+  var shortDay = function (d) { var x = new Date(ms(d)); return x.getUTCDate() + ' ' + MONTHS[x.getUTCMonth()]; };
+  var longDay = function (d) { var x = new Date(ms(d)); return DAYS[x.getUTCDay()] + ' ' + shortDay(d); };
+  var money = function (v) { return Number(v).toLocaleString('en-US', { minimumFractionDigits: Number.isInteger(v) ? 0 : 2, maximumFractionDigits: 2 }); };
+  var sum = function (rows) { return Math.round(rows.reduce(function (t, r) { return t + r.amount; }, 0) * 100) / 100; };
+  var el = function (tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+
+  var data = null, state = { period: null, category: '', day: null };
+
+  function flatten(list, starts, shape) {
+    var rows = [];
+    (list || []).forEach(function (day) {
+      var period = null;
+      starts.forEach(function (p) { if (p.start <= day.date) period = p.id; });
+      (day.items || []).forEach(function (it, i) {
+        var r = shape(it);
+        r.id = day.date + '-' + i; r.date = day.date; r.period = period; r.amount = Number(it.amount) || 0;
+        rows.push(r);
+      });
+    });
+    return rows;
+  }
+
+  function render() {
+    var starts = data.periods.slice().sort(function (a, b) { return a.start.localeCompare(b.start); });
+    if (!starts.length) { $('lede').textContent = 'Nothing is recorded yet.'; return; }
+    var i = starts.findIndex(function (p) { return p.id === state.period; });
+    if (i < 0) i = starts.length - 1;
+    var period = starts[i], next = starts[i + 1], prev = starts[i - 1];
+
+    var expenses = flatten(data.days, starts, function (it) { return { item: it.item || '', category: it.category || 'Uncategorised', note: it.note || '' }; });
+    var discounts = flatten(data.discounts, starts, function (it) { return { source: it.source || '', note: it.note || '' }; });
+    var mine = expenses.filter(function (e) { return e.period === period.id; });
+    var disc = discounts.filter(function (d) { return d.period === period.id; });
+    var total = sum(mine);
+
+    var last = mine.reduce(function (d, e) { return e.date > d ? e.date : d; }, period.start);
+    var through = next ? iso(ms(next.start) - 864e5) : last;
+    var daysCounted = Math.round((ms(through) - ms(period.start)) / 864e5) + 1;
+
+    var catMap = {}, dayMap = {};
+    mine.forEach(function (e) {
+      var c = catMap[e.category] || (catMap[e.category] = { category: e.category, amount: 0, entries: 0 });
+      c.amount += e.amount; c.entries += 1;
+      var d = dayMap[e.date] || (dayMap[e.date] = { amount: 0, entries: 0 });
+      d.amount += e.amount; d.entries += 1;
+    });
+    var cats = Object.keys(catMap).map(function (k) { return catMap[k]; }).sort(function (a, b) { return b.amount - a.amount; });
+    var byDay = [];
+    for (var t = ms(period.start); t <= ms(through); t += 864e5) {
+      var d = iso(t), v = dayMap[d] || { amount: 0, entries: 0 };
+      byDay.push({ date: d, amount: v.amount, entries: v.entries });
+    }
+    var topDay = byDay.slice().sort(function (a, b) { return b.amount - a.amount; })[0];
+    var biggest = mine.reduce(function (m, e) { return !m || e.amount > m.amount ? e : m; }, null);
+    if (!catMap[state.category]) state.category = '';
+
+    // period select
+    var sel = $('period');
+    sel.replaceChildren.apply(sel, starts.slice().reverse().map(function (p) { return new Option(p.name || p.id, p.id); }));
+    sel.value = period.id;
+
+    // sentence
+    var lede = $('lede');
+    lede.replaceChildren();
+    if (!mine.length) {
+      lede.textContent = 'Nothing is recorded for the ' + period.name + ' salary month yet.';
+    } else {
+      var b = function (text) { return el('b', null, text); };
+      lede.append('In the ', b(period.name), ' salary month, ', b('Rs ' + money(total)), ' has been spent between ', b(shortDay(period.start)), ' and ', b(shortDay(through)), '. ', b(cats[0].category), ' is the biggest category at ', b('Rs ' + money(cats[0].amount)), ', ' + (cats[0].amount / total * 100).toFixed(1) + '% of the total.');
+    }
+
+    // tiles
+    var tile = function (label, big, sub, word) {
+      var c = el('div', 'card');
+      c.append(el('p', 'label', label));
+      var p = el('p', 'big' + (word ? ' word' : ''));
+      if (!word) p.append(el('span', 'cur', 'Rs '));
+      p.append(big);
+      c.append(p, el('p', 'sub', sub));
+      return c;
+    };
+    var tiles = [
+      tile('Total spent', money(total), shortDay(period.start) + ' to ' + shortDay(through) + (prev ? ' · previous salary month Rs ' + money(sum(expenses.filter(function (e) { return e.period === prev.id; }))) : '')),
+      tile('Average per day', money(Math.round(total / daysCounted)), 'Total divided by the days counted: ' + daysCounted),
+      tile('Biggest category', cats.length ? cats[0].category : '—', cats.length ? 'Rs ' + money(cats[0].amount) + ', ' + (cats[0].amount / total * 100).toFixed(1) + '% of the total' : '', true),
+      tile('Highest-spend day', mine.length ? longDay(topDay.date) : '—', mine.length ? 'Rs ' + money(topDay.amount) + ' spent that day' : '', true),
+      tile('Largest single expense', biggest ? biggest.item : '—', biggest ? 'Rs ' + money(biggest.amount) + ' on ' + shortDay(biggest.date) : '', true),
+      tile('Entries recorded', String(mine.length), 'Items in the ledger for this salary month', true),
+      tile('Discounts received', money(sum(disc)), 'Recorded separately, not taken off the total spent')
+    ];
+    $('tiles').replaceChildren.apply($('tiles'), tiles);
+
+    // categories
+    var max = cats.length ? cats[0].amount : 1;
+    $('cats').replaceChildren.apply($('cats'), cats.map(function (c) {
+      var tr = el('tr'), first = el('td'), btn = el('button', 'catbtn', c.category);
+      btn.type = 'button';
+      btn.setAttribute('aria-pressed', String(state.category === c.category));
+      btn.onclick = function () { state.category = state.category === c.category ? '' : c.category; render(); $('ledger').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+      var track = el('div', 'track'), bar = el('div', 'bar');
+      bar.style.width = Math.max(1, c.amount / max * 100) + '%';
+      track.append(bar); first.append(btn, track);
+      tr.append(first, el('td', 'num', money(c.amount)), el('td', 'num', (c.amount / total * 100).toFixed(1) + '%'), el('td', 'num', String(c.entries)));
+      return tr;
+    }));
+
+    // daily chart
+    var dmax = Math.max.apply(null, byDay.map(function (d) { return d.amount; }).concat([1]));
+    var picked = byDay.find(function (d) { return d.date === state.day; }) || topDay;
+    $('chart').replaceChildren.apply($('chart'), byDay.map(function (d) {
+      var col = el('button', 'col'), bar = el('i');
+      col.type = 'button';
+      col.setAttribute('aria-label', longDay(d.date) + ': Rs ' + money(d.amount));
+      col.setAttribute('aria-pressed', String(picked && picked.date === d.date));
+      bar.style.height = (d.amount / dmax * 100) + '%';
+      col.append(bar);
+      col.onclick = function () { state.day = d.date; render(); };
+      return col;
+    }));
+    $('readout').textContent = picked ? longDay(picked.date) + ': Rs ' + money(picked.amount) + ' · ' + picked.entries + (picked.entries === 1 ? ' entry' : ' entries') + '. Tap a bar for another day.' : '';
+    $('axis-a').textContent = shortDay(period.start);
+    $('axis-b').textContent = byDay.length > 1 ? shortDay(through) : '';
+
+    // ledger
+    var csel = $('cat');
+    csel.replaceChildren.apply(csel, [new Option('All categories', '')].concat(cats.map(function (c) { return new Option(c.category); })));
+    csel.value = state.category;
+    var shown = mine.filter(function (e) { return !state.category || e.category === state.category; })
+      .sort(function (a, b) { return b.date.localeCompare(a.date) || a.id.localeCompare(b.id, undefined, { numeric: true }); });
+    $('ledger-note').textContent = shown.length + (shown.length === 1 ? ' entry' : ' entries') + ' shown, totalling Rs ' + money(sum(shown)) + '. Newest day first.';
+    $('rows').replaceChildren.apply($('rows'), shown.map(function (e) {
+      var tr = el('tr'), td = el('td');
+      td.append(el('div', null, e.item), el('div', 'muted', e.category + (e.note ? ' · ' + e.note : '')));
+      tr.append(el('td', 'nowrap', shortDay(e.date)), td, el('td', 'num', money(e.amount)));
+      return tr;
+    }));
+
+    // discounts
+    disc.sort(function (a, b) { return b.date.localeCompare(a.date); });
+    $('disc-note').textContent = disc.length
+      ? disc.length + ' recorded in this salary month, totalling Rs ' + money(sum(disc)) + '. These are kept apart from the expenses and do not change the totals above.'
+      : 'No discounts are recorded for this salary month yet.';
+    $('discs').replaceChildren.apply($('discs'), disc.map(function (d) {
+      var tr = el('tr'), td = el('td');
+      td.append(el('div', null, d.source), el('div', 'muted', d.note));
+      tr.append(el('td', 'nowrap', shortDay(d.date)), td, el('td', 'num', money(d.amount)));
+      return tr;
+    }));
+
+    $('foot').textContent = 'Last updated ' + shortDay(data.updated) + ' ' + data.updated.slice(0, 4) + '.';
+  }
+
+  $('period').onchange = function () { state.period = this.value; state.category = ''; state.day = null; render(); };
+  $('cat').onchange = function () { state.category = this.value; render(); };
+
+  fetch('data.json?t=' + Date.now(), { cache: 'no-store' })
+    .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(function (d) { data = d; render(); })
+    .catch(function () { $('lede').textContent = 'The expenses could not be loaded. Please refresh the page.'; $('lede').className = 'lede err'; });
+})();
+</script>
+</body>
+</html>

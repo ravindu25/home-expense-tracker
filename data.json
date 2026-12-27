@@ -1,0 +1,47 @@
+{
+  "updated": "2026-12-27",
+  "periods": [
+    { "id": "2026-12", "name": "December 2026", "start": "2026-12-23" }
+  ],
+  "days": [
+    { "date": "2026-12-23", "items": [
+      { "item": "Appa", "category": "Occasional Dinner", "amount": 1300, "note": "" },
+      { "item": "Vegetables", "category": "Vegetables", "amount": 1000, "note": "Uber Eats" }
+    ] },
+    { "date": "2026-12-24", "items": [
+      { "item": "Rice", "category": "Dry Rations", "amount": 4880, "note": "" },
+      { "item": "Karavala", "category": "Meat and Seafood", "amount": 1909, "note": "" },
+      { "item": "Dhal", "category": "Dry Rations", "amount": 640, "note": "" },
+      { "item": "Fish", "category": "Meat and Seafood", "amount": 4312, "note": "" },
+      { "item": "Vegetables", "category": "Vegetables", "amount": 2510, "note": "Pola" },
+      { "item": "Onions", "category": "Vegetables", "amount": 560, "note": "" },
+      { "item": "Umbalakada", "category": "Dry Rations", "amount": 420, "note": "" },
+      { "item": "Trishaw", "category": "Transport", "amount": 600, "note": "" },
+      { "item": "Garbage Bag", "category": "Household Groceries", "amount": 500, "note": "" },
+      { "item": "Coconut", "category": "Dry Rations", "amount": 1040, "note": "Scraped" },
+      { "item": "Vegetables", "category": "Vegetables", "amount": 2360, "note": "Glomark" },
+      { "item": "Butter", "category": "Household Groceries", "amount": 1635, "note": "Glomark" },
+      { "item": "Vim", "category": "Household Groceries", "amount": 274, "note": "Glomark" },
+      { "item": "Salt", "category": "Spices", "amount": 206, "note": "Glomark" },
+      { "item": "Salmon", "category": "Meat and Seafood", "amount": 900, "note": "Glomark" },
+      { "item": "Sunflower Oil", "category": "Household Groceries", "amount": 1190, "note": "Glomark" },
+      { "item": "Spices", "category": "Spices", "amount": 1848, "note": "Glomark" },
+      { "item": "Tile Cleaner", "category": "Household Groceries", "amount": 412, "note": "Glomark" },
+      { "item": "Knorr Cubes", "category": "Spices", "amount": 630, "note": "Glomark" },
+      { "item": "Tea", "category": "Household Groceries", "amount": 1293, "note": "Glomark" },
+      { "item": "Washing Powder", "category": "Household Groceries", "amount": 458, "note": "Glomark" },
+      { "item": "Breakfast", "category": "Breakfast", "amount": 380, "note": "String hoppers" }
+    ] },
+    { "date": "2026-12-25", "items": [
+      { "item": "Trishaw", "category": "Transport", "amount": 350, "note": "" }
+    ] },
+    { "date": "2026-12-26", "items": [
+      { "item": "Breakfast", "category": "Breakfast", "amount": 360, "note": "Bread" }
+    ] }
+  ],
+  "discounts": [
+    { "date": "2026-12-24", "items": [
+      { "source": "Glomark", "note": "Bill discount", "amount": 4231 }
+    ] }
+  ]
+}
