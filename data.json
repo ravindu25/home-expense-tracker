@@ -321,6 +321,18 @@
      "category": "Transport",
      "amount": 530,
      "note": ""
+    },
+    {
+     "item": "Eggs",
+     "category": "Household Groceries",
+     "amount": 635,
+     "note": ""
+    },
+    {
+     "item": "Chicken",
+     "category": "Meat and Seafood",
+     "amount": 3697,
+     "note": "Keells"
     }
    ]
   }
@@ -333,6 +345,16 @@
      "source": "Glomark",
      "note": "Bill discount",
      "amount": 4231
+    }
+   ]
+  },
+  {
+   "date": "2026-12-30",
+   "items": [
+    {
+     "source": "Keells",
+     "note": "Bill discount",
+     "amount": 1233
     }
    ]
   }
